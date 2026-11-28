@@ -1,0 +1,13 @@
+location_id,location_name,latitude,longitude,elevation,area_sq_km
+1,Begumpet,17.4447,78.4664,504.0,9.8
+2,Khairatabad,17.4106,78.4608,498.5,8.4
+3,Amberpet,17.392,78.5152,489.0,7.6
+4,LB Nagar,17.3457,78.5522,496.0,14.2
+5,Old City (Charminar),17.3616,78.4747,491.5,11.5
+6,Kukatpally,17.4948,78.3996,536.0,16.4
+7,Secunderabad,17.4399,78.4983,518.0,13.1
+8,Malkajgiri,17.4474,78.529,512.0,12.6
+9,Uppal,17.4018,78.5602,486.5,13.8
+10,Madhapur,17.4483,78.3915,548.0,10.9
+11,Rajendranagar,17.3193,78.4014,522.0,18.5
+12,Jubilee Hills,17.4319,78.4071,568.0,11.2

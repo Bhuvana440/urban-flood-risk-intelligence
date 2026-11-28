@@ -1,0 +1,48 @@
+-- ============================================================================
+-- Power BI DAX Measures — Urban Flood Risk Intelligence System
+-- ============================================================================
+
+Total Flood Incidents =
+COUNTROWS(flood_incidents)
+
+Affected Areas =
+DISTINCTCOUNT(flood_incidents[location_id])
+
+Total Rainfall (mm) =
+SUM(rainfall[rainfall_mm])
+
+Extreme Rainfall Days (>=64.5mm) =
+CALCULATE(
+    COUNTROWS(rainfall),
+    rainfall[rainfall_mm] >= 64.5
+)
+
+High Risk Areas =
+CALCULATE(
+    DISTINCTCOUNT(area_risk_ranking[location_id]),
+    area_risk_ranking[Priority] IN {"Critical", "High"}
+)
+
+Population Exposed (PE) =
+CALCULATE(
+    SUM(area_risk_ranking[population]),
+    area_risk_ranking[Priority] IN {"Critical", "High"}
+)
+
+Flood Frequency Index (FFI) =
+VAR StudyYears = DISTINCTCOUNT(rainfall[Year])
+RETURN
+DIVIDE([Total Flood Incidents], StudyYears, 0)
+
+Flood Incident Density (FID) =
+DIVIDE(
+    [Total Flood Incidents],
+    SUM(locations[area_sq_km]),
+    0
+)
+
+Composite Risk Score (0-100) =
+AVERAGE(area_risk_ranking[RiskScore])
+
+Total Affected Roads =
+SUM(flood_incidents[affected_roads])

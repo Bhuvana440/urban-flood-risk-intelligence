@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Flood Risk Intelligence — Hyderabad 5-Page Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1117;
+      --surface: #131d27;
+      --muted-surface: #182532;
+      --border: #23303f;
+      --text: #f3f4f6;
+      --text-muted: #94a3b8;
+      --accent: #2dd4bf;
+      --critical: #ef4444;
+      --high: #f59e0b;
+      --medium: #38bdf8;
+      --low: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #0f1720;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .subtitle { color: var(--text-muted); font-size: 0.85rem; }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tab-btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--muted-surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .tab-btn.is-active {
+      background: var(--accent);
+      color: #062825;
+      border-color: var(--accent);
+    }
+    main { max-width: 1180px; margin: 1.5rem auto; padding: 0 1.25rem 2.5rem; }
+    .page { display: none; }
+    .page.is-active { display: block; animation: slidePage 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes slidePage { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; color: var(--accent); margin-top: 0.25rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+    h2 { font-size: 1rem; margin: 0 0 0.85rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 56px;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.84rem;
+    }
+    .bar-track {
+      height: 11px;
+      background: var(--muted-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      border-radius: 999px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .Critical { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .High { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .Medium { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .Low { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    svg.map-svg {
+      width: 100%;
+      height: 360px;
+      background: #0d151d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .note { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Urban Flood Risk Intelligence &amp; Infrastructure Analytics</h1>
+      <div class="subtitle" id="scope-label">Hyderabad, Telangana</div>
+    </div>
+    <div class="subtitle">5-Page Urban Flood Analytics Dashboard</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn is-active" data-page="p1">1. Executive Overview</button>
+    <button class="tab-btn" data-page="p2">2. Geographic Risk Map</button>
+    <button class="tab-btn" data-page="p3">3. Rainfall Analysis</button>
+    <button class="tab-btn" data-page="p4">4. Infrastructure &amp; Population</button>
+    <button class="tab-btn" data-page="p5">5. Priority Intervention</button>
+  </nav>
+
+  <main>
+    <section id="p1" class="page is-active">
+      <div class="kpi-row" id="p1-kpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Monthly Flood Incident Trend (2021–2025 Total)</h2>
+          <div id="p1-monthly"></div>
+        </div>
+        <div class="card">
+          <h2>Severity &amp; Risk Priority Breakdown</h2>
+          <div id="p1-severity"></div>
+          <p class="note">Composite RiskScore = 0.30F + 0.25R + 0.20T + 0.15P + 0.10I (relative score, not a predictive forecast).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="p2" class="page">
+      <div class="card">
+        <h2>Hyderabad Locality Coordinate Risk Map (Lat / Lon Plot)</h2>
+        <svg id="geo-map" class="map-svg" viewBox="0 0 700 360"></svg>
+        <p class="note">Bubble size represents total flood incidents; color indicates Priority tier (Red = Critical, Amber = High, Blue = Medium, Green = Low).</p>
+      </div>
+    </section>
+
+    <section id="p3" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Average Monthly Rainfall (mm)</h2>
+          <div id="p3-rain"></div>
+        </div>
+        <div class="card">
+          <h2>Seasonal Rainfall &amp; Extreme Events (&ge;64.5 mm)</h2>
+          <div id="p3-seasonal"></div>
+          <h2 style="margin-top: 1.25rem;">Annual Extreme Rainfall Trend</h2>
+          <div id="p3-annual"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="p4" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Population Exposure &amp; Road Disruptions</h2>
+          <div id="p4-exposure"></div>
+        </div>
+        <div class="card">
+          <h2>Relationship Correlations (Pearson r)</h2>
+          <div id="p4-corr"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="p5" class="page">
+      <div class="card">
+        <h2>Priority Intervention Ranking (All 12 Localities)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Locality</th>
+                <th>Incidents</th>
+                <th>FFI (/yr)</th>
+                <th>FID (/km&sup2;)</th>
+                <th>Elevation (m)</th>
+                <th>Population</th>
+                <th>Poor Assets</th>
+                <th>Risk Score</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody id="p5-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../outputs/dashboard_data.js"></script>
+  <script>
+    const D = window.FLOOD_DASHBOARD_DATA;
+    document.getElementById("scope-label").textContent = D.scope;
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("is-active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        document.getElementById(btn.dataset.page).classList.add("is-active");
+      });
+    });
+
+    function renderBars(containerId, items, labelKey, valKey, suffix = "") {
+      const max = Math.max(...items.map((x) => Number(x[valKey])), 1);
+      document.getElementById(containerId).innerHTML = items
+        .map((item) => {
+          const v = Number(item[valKey]);
+          const pct = Math.round((v / max) * 100);
+          return `<div class="bar-row">
+            <span>${item[labelKey]}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span style="text-align:right">${v}${suffix}</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    // Page 1
+    const kpis = D.kpis;
+    document.getElementById("p1-kpis").innerHTML = [
+      ["Total Flood Incidents", kpis.total_flood_incidents],
+      ["Affected Localities", `${kpis.affected_areas} / ${kpis.total_locations}`],
+      ["High & Critical Areas", kpis.high_and_critical_areas],
+      ["Population Exposed (PE)", `${(kpis.population_exposed / 1e6).toFixed(2)}M (${kpis.population_exposed_pct}%)`],
+      ["Affected Road Segments", kpis.total_affected_roads.toLocaleString()]
+    ]
+      .map(([lbl, val]) => `<div class="card"><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div></div>`)
+      .join("");
+
+    renderBars("p1-monthly", D.monthly_summary, "month_name", "incidents");
+
+    const sevItems = Object.entries(D.severity_distribution).map(([k, v]) => ({ k, v }));
+    renderBars("p1-severity", sevItems, "k", "v");
+
+    // Page 2 SVG Geo Map
+    const lons = D.areas.map((a) => a.longitude);
+    const lats = D.areas.map((a) => a.latitude);
+    const minLon = Math.min(...lons) - 0.02, maxLon = Math.max(...lons) + 0.02;
+    const minLat = Math.min(...lats) - 0.02, maxLat = Math.max(...lats) + 0.02;
+    const colorMap = { Critical: "#ef4444", High: "#f59e0b", Medium: "#38bdf8", Low: "#10b981" };
+
+    document.getElementById("geo-map").innerHTML = D.areas
+      .map((a) => {
+        const x = 45 + ((a.longitude - minLon) / (maxLon - minLon)) * 610;
+        const y = 325 - ((a.latitude - minLat) / (maxLat - minLat)) * 290;
+        const r = 8 + (a.total_incidents / 84) * 18;
+        const c = colorMap[a.Priority] || "#2dd4bf";
+        return `<g>
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity="0.7" stroke="#fff" stroke-width="1.2">
+            <title>${a.location_name}: Risk ${a.RiskScore} (${a.Priority}), ${a.total_incidents} incidents</title>
+          </circle>
+          <text x="${(x + r + 4).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#e2e8f0" font-size="11">${a.location_name} (${a.RiskScore})</text>
+        </g>`;
+      })
+      .join("");
+
+    // Page 3
+    renderBars("p3-rain", D.monthly_summary, "month_name", "avg_monthly_rain_mm", " mm");
+    renderBars("p3-seasonal", D.seasonal_rainfall, "season", "extreme_events", " ev");
+    renderBars("p3-annual", D.annual_trend, "year", "extreme_days_count", " d");
+
+    // Page 4
+    renderBars("p4-exposure", D.areas.slice(0, 8), "location_name", "total_affected_roads", " rds");
+    const corrRows = [
+      { metric: "Extreme Rain Days vs Incidents", val: D.correlations.extreme_rain_vs_incidents },
+      { metric: "Elevation vs Incidents", val: D.correlations.elevation_vs_incidents },
+      { metric: "Poor Drainage Assets vs Incidents", val: D.correlations.poor_infra_vs_incidents },
+      { metric: "Pop. Density vs Affected Roads", val: D.correlations.pop_density_vs_affected_roads },
+      { metric: "Sensitivity (Equal Weights Spearman)", val: D.correlations.sensitivity_spearman_equal_weights },
+      { metric: "Sensitivity (Rain-Heavy Spearman)", val: D.correlations.sensitivity_spearman_rain_heavy }
+    ];
+    document.getElementById("p4-corr").innerHTML = corrRows
+      .map((r) => `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.86rem;">
+        <span>${r.metric}</span><strong>r = ${r.val}</strong>
+      </div>`)
+      .join("");
+
+    // Page 5 Table
+    document.getElementById("p5-table").innerHTML = D.areas
+      .map(
+        (a) => `<tr>
+          <td>#${a.Rank}</td>
+          <td><strong>${a.location_name}</strong></td>
+          <td>${a.total_incidents}</td>
+          <td>${a.FFI}</td>
+          <td>${a.FID}</td>
+          <td>${a.elevation}</td>
+          <td>${a.population.toLocaleString()}</td>
+          <td>${a.poor_assets}</td>
+          <td><strong>${a.RiskScore}</strong></td>
+          <td><span class="pill ${a.Priority}">${a.Priority}</span></td>
+        </tr>`
+      )
+      .join("");
+  </script>
+</body>
+</html>
